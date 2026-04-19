@@ -39,10 +39,14 @@ export class AddTripComponent implements OnInit {
     this.submitted = true;
     if (this.addForm.valid) {
       const formData = this.addForm.value;
-      // Ensure image path includes 'images/' prefix
-      if (!formData.image.startsWith('images/')) {
-        formData.image = 'images/' + formData.image;
-      }
+      const rawImage = (formData.image || '').toString().trim();
+      const imageNameOnly = rawImage
+        .replace(/^assets\//, '')
+        .replace(/^images\//, '');
+      const hasExtension = /\.[a-zA-Z0-9]+$/.test(imageNameOnly);
+      const normalizedFileName = hasExtension ? imageNameOnly : `${imageNameOnly}.jpg`;
+      formData.image = `images/${normalizedFileName}`;
+
       this.tripService.addTrip(formData)
         .subscribe({
           next: (data: any) => {

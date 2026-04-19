@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Trip } from '../models/trip';
+import { AuthenticationService } from '../services/authentication.service';
 
 @Component({
   selector: 'app-trip-card',
@@ -13,16 +14,24 @@ import { Trip } from '../models/trip';
 export class TripCardComponent implements OnInit {
   @Input('trip') trip: any;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private authenticationService: AuthenticationService
+  ) {}
 
   imageUrl(image: string): string {
     if (!image) {
       return '';
     }
-    if (image.startsWith('images/')) {
-      return 'assets/' + image;
+
+    let normalizedImage = image.trim();
+    normalizedImage = normalizedImage.replace(/^assets\//, '').replace(/^images\//, '');
+
+    if (!/\.[a-zA-Z0-9]+$/.test(normalizedImage)) {
+      normalizedImage = `${normalizedImage}.jpg`;
     }
-    return 'assets/images/' + image;
+
+    return `assets/images/${normalizedImage}`;
   }
 
   ngOnInit(): void {
@@ -32,5 +41,9 @@ export class TripCardComponent implements OnInit {
     localStorage.removeItem('tripCode');
     localStorage.setItem('tripCode', trip.code);
     this.router.navigate(['edit-trip']);
+  }
+
+  public isLoggedIn(): boolean {
+    return this.authenticationService.isLoggedIn();
   }
 }

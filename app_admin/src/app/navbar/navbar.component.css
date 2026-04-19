@@ -1,0 +1,11 @@
+img {
+  height: 40px;
+}
+
+.navbar-end {
+  margin-left: auto;
+}
+
+.nav-item {
+  cursor: pointer;
+}
